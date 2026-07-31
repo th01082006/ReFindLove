@@ -283,15 +283,30 @@ button:focus-visible {
   text-shadow: 0 3px 30px rgba(244, 63, 131, 0.16);
 }
 
-.cursor {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 5px;
-  vertical-align: -0.1em;
-  background: #fb71a8;
-  box-shadow: 0 0 10px #fb71a8;
-  animation: cursor-blink 0.8s steps(1) infinite;
+.intro-message {
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease,
+    filter 0.7s ease;
+}
+
+.intro-message.is-hidden {
+  opacity: 0;
+  transform: translateY(16px);
+  filter: blur(4px);
+}
+
+.intro-message.is-entering,
+.intro-message.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.intro-message.is-exiting {
+  opacity: 0;
+  transform: translateY(-14px);
+  filter: blur(4px);
 }
 
 .intro-hint {
@@ -333,6 +348,11 @@ button:focus-visible {
   opacity: 0;
   transform: translateY(14px);
   pointer-events: none;
+  transition:
+    visibility 0s linear 0.7s,
+    opacity 0.7s ease,
+    transform 0.7s ease,
+    box-shadow 0.25s ease;
 }
 
 .verify-button.is-visible {
@@ -340,10 +360,8 @@ button:focus-visible {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s ease,
-    box-shadow 0.25s ease;
+  transition-delay: 0s;
+  animation: verify-glow 2.4s ease-in-out 0.7s infinite;
 }
 
 .glass-card {
@@ -482,6 +500,59 @@ button:focus-visible {
 .answer-option.is-right {
   border-color: rgba(134, 239, 172, 0.7);
   background: rgba(34, 197, 94, 0.12);
+}
+
+.text-answer-form {
+  display: grid;
+  gap: 10px;
+}
+
+.text-answer-form label {
+  color: rgba(255, 247, 251, 0.68);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.text-answer-row {
+  display: flex;
+  gap: 12px;
+}
+
+.text-answer-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  padding: 13px 17px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 17px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.055);
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+}
+
+.text-answer-row input::placeholder {
+  color: rgba(255, 247, 251, 0.34);
+}
+
+.text-answer-row input:focus-visible {
+  border-color: rgba(253, 164, 199, 0.7);
+  background: rgba(255, 255, 255, 0.075);
+  box-shadow: 0 0 0 3px rgba(244, 63, 131, 0.16);
+}
+
+.text-answer-row input:disabled,
+.text-answer-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.text-answer-button {
+  flex: 0 0 auto;
+  min-width: 155px;
 }
 
 .feedback-slot {
@@ -980,9 +1051,17 @@ button:focus-visible {
   }
 }
 
-@keyframes cursor-blink {
+@keyframes verify-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 20px rgba(244, 63, 131, 0.36),
+      0 12px 35px rgba(126, 34, 206, 0.22);
+  }
   50% {
-    opacity: 0;
+    box-shadow:
+      0 0 32px rgba(244, 63, 131, 0.62),
+      0 14px 42px rgba(126, 34, 206, 0.34);
   }
 }
 
@@ -1104,6 +1183,14 @@ button:focus-visible {
 
   .answer-option {
     min-height: 57px;
+  }
+
+  .text-answer-row {
+    flex-direction: column;
+  }
+
+  .text-answer-button {
+    width: 100%;
   }
 
   .success-modal {

@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import confetti from 'canvas-confetti'
-import { questions, type Question } from '../data/questions'
+import { questions, type ChoiceQuestion, type Question } from '../data/questions'
 
 type QuizScreenProps = {
   onComplete: () => void
 }
-
-type ShuffledQuestion = Question
 
 function shuffle<T>(items: T[]): T[] {
   const result = [...items]
@@ -17,15 +15,30 @@ function shuffle<T>(items: T[]): T[] {
   return result
 }
 
-function shuffleQuestion(question: Question): ShuffledQuestion {
+function shuffleQuestion(question: ChoiceQuestion): ChoiceQuestion {
   const options = question.options.map((text, originalIndex) => ({ text, originalIndex }))
   const shuffledOptions = shuffle(options)
 
   return {
     ...question,
     options: shuffledOptions.map((option) => option.text),
-    answer: shuffledOptions.findIndex((option) => option.originalIndex === question.answer),
+    correctAnswer: shuffledOptions.findIndex(
+      (option) => option.originalIndex === question.correctAnswer,
+    ),
   }
+}
+
+function createQuiz(): Question[] {
+  const choiceQuestions = questions.filter(
+    (question): question is ChoiceQuestion => question.type === 'choice',
+  )
+  const fixedTextQuestions = questions.filter((question) => question.type === 'text')
+
+  return [...shuffle(choiceQuestions).map(shuffleQuestion), ...fixedTextQuestions]
+}
+
+function normalizeAnswer(answer: string) {
+  return answer.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi-VN')
 }
 
 function celebrate() {
@@ -43,12 +56,15 @@ function celebrate() {
 }
 
 export function QuizScreen({ onComplete }: QuizScreenProps) {
-  const quiz = useMemo(() => shuffle(questions).map(shuffleQuestion), [])
+  const quiz = useMemo(createQuiz, [])
   const [currentIndex, setCurrentIndex] = useState(0)
   const [selectedOption, setSelectedOption] = useState<number | null>(null)
+  const [textAnswer, setTextAnswer] = useState('')
+  const [isAnswerPending, setIsAnswerPending] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [shakeCount, setShakeCount] = useState(0)
+  const answerTimerRef = useRef<number | null>(null)
 
   const currentQuestion = quiz[currentIndex]
   const isLastQuestion = currentIndex === quiz.length - 1
@@ -59,19 +75,70 @@ export function QuizScreen({ onComplete }: QuizScreenProps) {
     celebrate()
   }, [isCorrect])
 
+  useEffect(
+    () => () => {
+      if (answerTimerRef.current !== null) {
+        window.clearTimeout(answerTimerRef.current)
+      }
+    },
+    [],
+  )
+
+  const scheduleAnswerUpdate = (callback: () => void, duration: number) => {
+    if (answerTimerRef.current !== null) {
+      window.clearTimeout(answerTimerRef.current)
+    }
+    answerTimerRef.current = window.setTimeout(() => {
+      answerTimerRef.current = null
+      callback()
+    }, duration)
+  }
+
+  const acceptAnswer = () => {
+    setErrorMessage('')
+    setIsAnswerPending(true)
+    scheduleAnswerUpdate(() => {
+      setIsCorrect(true)
+      setIsAnswerPending(false)
+    }, 260)
+  }
+
   const handleAnswer = (optionIndex: number) => {
-    if (isCorrect) return
+    if (currentQuestion.type !== 'choice' || isCorrect || selectedOption !== null) return
     setSelectedOption(optionIndex)
 
-    if (optionIndex === currentQuestion.answer) {
-      setErrorMessage('')
-      window.setTimeout(() => setIsCorrect(true), 260)
+    if (optionIndex === currentQuestion.correctAnswer) {
+      acceptAnswer()
       return
     }
 
     setErrorMessage('Sai rồi nha! Thử lại đi nào...')
     setShakeCount((count) => count + 1)
-    window.setTimeout(() => setSelectedOption(null), 520)
+    scheduleAnswerUpdate(() => setSelectedOption(null), 520)
+  }
+
+  const handleTextSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (currentQuestion.type !== 'text' || isCorrect || isAnswerPending) return
+
+    const submittedAnswer = normalizeAnswer(textAnswer)
+    if (!submittedAnswer) {
+      setErrorMessage('Em nhập câu trả lời trước nha...')
+      setShakeCount((count) => count + 1)
+      return
+    }
+
+    const isAccepted = currentQuestion.correctAnswer.some(
+      (answer) => normalizeAnswer(answer) === submittedAnswer,
+    )
+
+    if (isAccepted) {
+      acceptAnswer()
+      return
+    }
+
+    setErrorMessage('Chưa đúng rồi nha! Em thử lại nhé...')
+    setShakeCount((count) => count + 1)
   }
 
   const handleNext = () => {
@@ -81,6 +148,8 @@ export function QuizScreen({ onComplete }: QuizScreenProps) {
     }
     setCurrentIndex((index) => index + 1)
     setSelectedOption(null)
+    setTextAnswer('')
+    setIsAnswerPending(false)
     setIsCorrect(false)
     setErrorMessage('')
   }
@@ -115,29 +184,62 @@ export function QuizScreen({ onComplete }: QuizScreenProps) {
         <div className="question-count">Câu hỏi từ vũ trụ số {currentIndex + 1}</div>
         <h2 id="question-title">{currentQuestion.question}</h2>
 
-        <div className="answer-grid">
-          {currentQuestion.options.map((option, optionIndex) => {
-            const isWrongSelection =
-              selectedOption === optionIndex && optionIndex !== currentQuestion.answer
-            const isRightSelection =
-              selectedOption === optionIndex && optionIndex === currentQuestion.answer
+        {currentQuestion.type === 'choice' ? (
+          <div className="answer-grid">
+            {currentQuestion.options.map((option, optionIndex) => {
+              const isWrongSelection =
+                selectedOption === optionIndex && optionIndex !== currentQuestion.correctAnswer
+              const isRightSelection =
+                selectedOption === optionIndex && optionIndex === currentQuestion.correctAnswer
 
-            return (
+              return (
+                <button
+                  type="button"
+                  className={`answer-option ${isWrongSelection ? 'is-wrong' : ''} ${
+                    isRightSelection ? 'is-right' : ''
+                  }`}
+                  key={option}
+                  onClick={() => handleAnswer(optionIndex)}
+                  disabled={isCorrect || selectedOption !== null}
+                >
+                  <span className="option-letter">{String.fromCharCode(65 + optionIndex)}</span>
+                  <span>{option}</span>
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <form
+            key={currentQuestion.id}
+            className="text-answer-form"
+            onSubmit={handleTextSubmit}
+          >
+            <label htmlFor={`text-answer-${currentQuestion.id}`}>Câu trả lời của em</label>
+            <div className="text-answer-row">
+              <input
+                id={`text-answer-${currentQuestion.id}`}
+                type="text"
+                value={textAnswer}
+                onChange={(event) => {
+                  setTextAnswer(event.target.value)
+                  if (errorMessage) setErrorMessage('')
+                }}
+                placeholder="Nhập câu trả lời..."
+                autoComplete="off"
+                disabled={isCorrect || isAnswerPending}
+                autoFocus
+              />
               <button
-                type="button"
-                className={`answer-option ${isWrongSelection ? 'is-wrong' : ''} ${
-                  isRightSelection ? 'is-right' : ''
-                }`}
-                key={option}
-                onClick={() => handleAnswer(optionIndex)}
-                disabled={isCorrect}
+                type="submit"
+                className="primary-button text-answer-button"
+                disabled={isCorrect || isAnswerPending}
               >
-                <span className="option-letter">{String.fromCharCode(65 + optionIndex)}</span>
-                <span>{option}</span>
+                <span>{isAnswerPending ? 'Đang kiểm tra...' : 'Xác nhận'}</span>
+                <span aria-hidden="true">→</span>
               </button>
-            )
-          })}
-        </div>
+            </div>
+          </form>
+        )}
 
         <div className="feedback-slot" aria-live="polite">
           {errorMessage && <p className="error-message">♡ {errorMessage}</p>}
