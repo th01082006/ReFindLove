@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useInView } from '../hooks/useInView'
 
 type HeartDrop = {
@@ -8,6 +8,16 @@ type HeartDrop = {
   duration: number
   size: number
   drift: number
+}
+
+type FloatingImage = {
+  id: string
+  src: string
+  left: number
+  size: number
+  rotation: number
+  delay: number
+  duration: number
 }
 
 function RevealBlock({
@@ -27,35 +37,86 @@ function RevealBlock({
 }
 
 const memories = [
-  { src: '/images/memory-1.svg', caption: 'Ngày mình bắt đầu ✦', rotate: '-rotate-3' },
-  { src: '/images/memory-2.svg', caption: 'Một ngày thật dịu dàng', rotate: 'rotate-2' },
-  { src: '/images/memory-3.svg', caption: 'Cùng nhau, thật lâu nhé!', rotate: '-rotate-2' },
+  { src: '/images/bencanhnhau.jpg', caption: 'Ngày mình bắt đầu ✦', rotate: '-rotate-3' },
+  { src: '/images/bencanhthatlau.jpg', caption: 'Một ngày thật dịu dàng', rotate: 'rotate-2' },
+  { src: '/images/landaugapmat.jpg', caption: 'Cùng nhau, thật lâu nhé!', rotate: '-rotate-2' },
+]
+
+const floatingImageSources = [
+  ...Array.from({ length: 15 }, (_, index) => `/images/anh${index + 1}.jpg`),
+  '/images/bencanhnhau.jpg',
+  '/images/bencanhthatlau.jpg',
+  '/images/landaugapmat.jpg',
 ]
 
 export function FinalScreen() {
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false)
   const [heartDrops, setHeartDrops] = useState<HeartDrop[]>([])
+  const [floatingImages, setFloatingImages] = useState<FloatingImage[]>([])
   const [showHugMessage, setShowHugMessage] = useState(false)
+  const hugTimersRef = useRef<number[]>([])
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsEnvelopeOpen(true), 550)
     return () => window.clearTimeout(timer)
   }, [])
 
+  useEffect(() => {
+    floatingImageSources.forEach((src) => {
+      const image = new Image()
+      image.src = src
+    })
+  }, [])
+
+  useEffect(
+    () => () => {
+      hugTimersRef.current.forEach((timer) => window.clearTimeout(timer))
+    },
+    [],
+  )
+
   const sendHug = () => {
-    const drops = Array.from({ length: 85 }, (_, index) => ({
-      id: Date.now() + index,
-      left: Math.random() * 100,
-      delay: Math.random() * 1.8,
-      duration: 3.2 + Math.random() * 2.8,
-      size: 12 + Math.random() * 25,
-      drift: -70 + Math.random() * 140,
-    }))
+    hugTimersRef.current.forEach((timer) => window.clearTimeout(timer))
+    hugTimersRef.current = []
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    const runId = Date.now()
+    const drops = prefersReducedMotion
+      ? []
+      : Array.from({ length: 85 }, (_, index) => ({
+          id: runId + index,
+          left: Math.random() * 100,
+          delay: Math.random() * 1.8,
+          duration: 3.2 + Math.random() * 2.8,
+          size: 12 + Math.random() * 25,
+          drift: -70 + Math.random() * 140,
+        }))
+    const images = prefersReducedMotion
+      ? []
+      : floatingImageSources.map((src, index) => ({
+          id: `${runId}-${index}`,
+          src,
+          left: 5 + Math.random() * 90,
+          size: 80 + Math.random() * 70,
+          rotation: -20 + Math.random() * 40,
+          delay: index * 0.22 + Math.random() * 0.3,
+          duration: 4 + Math.random() * 3,
+        }))
+    const imageEffectDuration = images.reduce(
+      (longest, image) => Math.max(longest, image.delay + image.duration),
+      0,
+    )
 
     setHeartDrops(drops)
+    setFloatingImages(images)
     setShowHugMessage(true)
-    window.setTimeout(() => setHeartDrops([]), 6500)
-    window.setTimeout(() => setShowHugMessage(false), 4200)
+    hugTimersRef.current = [
+      window.setTimeout(() => setHeartDrops([]), 6500),
+      window.setTimeout(() => setFloatingImages([]), imageEffectDuration * 1000 + 250),
+      window.setTimeout(() => setShowHugMessage(false), 4200),
+    ]
   }
 
   return (
@@ -81,7 +142,9 @@ export function FinalScreen() {
           <p>
             Có lẽ em đang mỉm cười khi đọc đến đây. Anh đã giấu một bức thư nhỏ sau
             những câu hỏi, chỉ để nhắc em rằng: giữa một vũ trụ rộng lớn đến thế,
-            gặp được em là điều may mắn nhất đã đến với anh.
+            gặp được em là điều may mắn nhất đã đến với anh. Vũ trụ gửi gắm em đến bên anh, 
+            cho anh được hiểu em, yêu em và thương em. Với anh, em là phép màu, là ánh sáng mà anh không bao giờ muốn đánh mất.
+
           </p>
         </RevealBlock>
 
@@ -90,7 +153,10 @@ export function FinalScreen() {
             Cảm ơn em vì đã bước vào cuộc đời anh thật dịu dàng. Cảm ơn những lần em
             lắng nghe, những nụ cười em trao, và cả những ngày không hoàn hảo mà mình
             vẫn chọn ở lại bên nhau. Em khiến những điều bình thường nhất cũng trở
-            thành kỷ niệm đáng nhớ.
+            thành kỷ niệm đáng nhớ. Mỗi lần anh sai, em vẫn kiên nhẫn ở lại, mỗi lần anh buồn, 
+            em là người đầu tiên xuất hiện an ủi và vỗ về anh. Mỗi lần anh mệt mỏi, em là nơi anh tìm về để nghỉ ngơi. 
+            Em là người mà anh yêu nhất, là người mà anh muốn cùng nhau đi qua mọi khoảnh khắc của cuộc đời khắc nghiệt này.
+            Em là tất cả những gì anh cần, và còn hơn thế nữa.
           </p>
         </RevealBlock>
 
@@ -107,14 +173,16 @@ export function FinalScreen() {
             Sau này, mình hãy cùng đi thêm nhiều nơi, ăn thêm nhiều món ngon và kể
             nhau nghe thật nhiều câu chuyện nhé. Anh mong mỗi chương tiếp theo đều có
             hai đứa — vẫn nắm tay, vẫn trêu nhau, và vẫn thương nhau như những ngày
-            đầu tiên.
+            đầu tiên.Em là lý do khiến anh muốn thay đổi, là động lực để anh trở thành một người tốt hơn.
+            Để có thể lo cho em và xây dựng một tương lai hạnh phúc cho cả hai. 
+            Anh muốn cùng em tạo ra thật nhiều kỷ niệm đẹp, để khi nhìn lại, chúng ta sẽ mỉm cười và tự hào về những gì đã trải qua cùng nhau.
           </p>
         </RevealBlock>
 
         <RevealBlock className="memory-section">
           <div className="section-ornament">
             <span />
-            <b>Những mảnh ký ức của chúng mình</b>
+            <b>Những mảnh ký ức của đôi ta</b>
             <span />
           </div>
           <div className="polaroid-grid">
@@ -131,7 +199,10 @@ export function FinalScreen() {
           <p>
             Nếu có lúc em quên mất mình đáng yêu đến nhường nào, hãy quay lại đọc bức
             thư này. Ở đây luôn có một người thấy em đặc biệt, trân trọng em và yêu
-            tất cả những điều làm nên em.
+            tất cả những điều làm nên em. Nếu em buồn, hãy nhớ rằng anh luôn ở đây, sẵn sàng lắng nghe và ôm em thật chặt.
+            Đừng giấu đi cảm xúc của mình nhé, hãy chia sẻ với anh nha. Anh sẽ luôn đợi và sẵn sàng lắng nghe em!
+           
+
           </p>
         </RevealBlock>
 
@@ -152,7 +223,7 @@ export function FinalScreen() {
 
       {showHugMessage && (
         <div className="hug-toast" role="status">
-          Một cái ôm thật chặt đang bay đến chỗ em! 💗
+          Trần Quang Huy đã xuất hiện và ôm em thật chặt ! 💗
         </div>
       )}
 
@@ -172,6 +243,26 @@ export function FinalScreen() {
           >
             {heart.id % 3 === 0 ? '♡' : '♥'}
           </span>
+        ))}
+      </div>
+
+      <div className="floating-memories" aria-hidden="true">
+        {floatingImages.map((image) => (
+          <img
+            className="floating-memory"
+            key={image.id}
+            src={image.src}
+            alt=""
+            style={
+              {
+                '--left': `${image.left}%`,
+                '--size': `${image.size}px`,
+                '--rotation': `${image.rotation}deg`,
+                '--delay': `${image.delay}s`,
+                '--duration': `${image.duration}s`,
+              } as CSSProperties
+            }
+          />
         ))}
       </div>
     </main>

@@ -1,152 +1,169 @@
-export type Question = {
+type BaseQuestion = {
   id: number
   question: string
-  options: string[]
-  answer: number
   sweetNote: string
 }
 
-// THAY NỘI DUNG TẠI ĐÂY:
-// answer là vị trí đáp án đúng, bắt đầu từ 0 (0 = A, 1 = B, 2 = C, 3 = D).
+export type ChoiceQuestion = BaseQuestion & {
+  type: 'choice'
+  options: string[]
+  correctAnswer: number
+}
+
+export type TextQuestion = BaseQuestion & {
+  type: 'text'
+  correctAnswer: string[]
+}
+
+export type Question = ChoiceQuestion | TextQuestion
+
 export const questions: Question[] = [
   {
     id: 1,
-    question: 'Điều gì làm một ngày bình thường bỗng trở nên thật đặc biệt?',
-    options: ['Một tách cà phê', 'Một tin nhắn từ em', 'Trời không mưa', 'Được ngủ nướng'],
-    answer: 1,
-    sweetNote: 'Chỉ một dòng tin nhắn của em cũng đủ làm cả ngày của anh dịu dàng hơn.',
+    type: 'choice',
+    question: 'Loài Hoa Em Thích Là ?',
+    options: ['Hoa Mai', 'Hoa Hướng Dương', 'Hoa Anh Đào', 'Nụ Cười Của Anh'],
+    correctAnswer: 1,
+    sweetNote:
+      "Trước đây anh nhớ có một lần em hỏi anh là 'cậu biết loài hoa cỏ đại diện cho tớ là gì không', và lúc đó anh khù khờ chả biết dù em có để ảnh đại diện hoa hướng dương và cỏ bốn lá trên facebook. Anh vô ý quá, nhưng giờ anh nhớ rõ rồi, không quên được nữa đâu.",
   },
   {
     id: 2,
-    question: 'Nếu tình yêu của chúng mình là một hành tinh, nó sẽ có màu gì?',
-    options: ['Hồng hoàng hôn', 'Xám khói', 'Xanh lá', 'Trắng tinh'],
-    answer: 0,
-    sweetNote: 'Màu hồng của những chiều mình ở cạnh nhau, bình yên và thật ấm áp.',
+    type: 'choice',
+    question: 'Bộ Phim mà em yêu thích nhất ?',
+    options: [
+      'Vườn Sao Băng',
+      'Mai',
+      'Khi Cuộc Đời Cho Bạn Quả Quýt',
+      'Câu chuyện Tình Yêu Của Hai Đứa Mình',
+    ],
+    correctAnswer: 0,
+    sweetNote:
+      'Mỗi năm đều coi một lần sao không nhớ được, mỗi lần karaoke thì chắc chắn cũng phải hát bài Stand By Me mới được mà.',
   },
   {
     id: 3,
-    question: 'Món quà tuyệt nhất trong một buổi hẹn là gì?',
-    options: ['Hoa thật lớn', 'Quà đắt tiền', 'Thời gian trọn vẹn bên nhau', 'Một bữa tối sang trọng'],
-    answer: 2,
-    sweetNote: 'Vì khi ở bên em, mọi khoảnh khắc đều đã là một món quà.',
+    type: 'choice',
+    question: "Để được đi ngủ sớm liệu bạn có sẵn sàng hát bài 'Go' không ?",
+    options: ['Chắc chắn là không rồi', 'Phân vân một chút', 'Ai dont care', 'Hát luôn sợ gì'],
+    correctAnswer: 3,
+    sweetNote:
+      'Ấn tượng đầu tiên của anh khi chơi chung fifai với em mà, quá ư là buồn cười lun kkk, nhưng mà dễ thương lắm vậy tui mới biết bồ tui ngố mức độ nào, có lẽ cũng vì vậy mà anh yêu em.',
   },
   {
     id: 4,
-    question: 'Anh muốn cùng em đi đến đâu nhất?',
-    options: ['Một thành phố thật xa', 'Bất cứ đâu, miễn là cùng nhau', 'Một bãi biển', 'Một ngọn núi'],
-    answer: 1,
-    sweetNote: 'Địa điểm không quan trọng, người đồng hành mới là điều làm hành trình đáng nhớ.',
+    type: 'choice',
+    question: 'Món ăn đầu tiên em nấu cho anh là gì ?',
+    options: ['Mì Tôm', 'Cơm Sườn', 'Cháo Thịt Băm', 'Cơm Trộn'],
+    correctAnswer: 3,
+    sweetNote:
+      'Nhớ mãi hương vị ngày hôm đó, em chuẩn bị cơm trước cho tui có trứng băm, xúc xích, dưa leo cắt nhỏ ra rồi còn đựng 1 chén kim chi để riêng, tui ăn mà không dám để lại 1 hạt cơm nào, mặc dù cơm nguội rồi nhưng cảm giác mang lại rất hạnh phúc.',
   },
   {
     id: 5,
-    question: 'Khi em buồn, anh muốn làm gì đầu tiên?',
-    options: ['Kể chuyện cười', 'Đưa em đồ ăn', 'Lặng lẽ ôm em', 'Rủ em đi chơi'],
-    answer: 2,
-    sweetNote: 'Có những lúc chẳng cần lời nào cả, một cái ôm sẽ nói thay tất cả.',
+    type: 'choice',
+    question: 'Quán ăn lần đầu tiên em dẫn anh đi ăn là quán gì ?',
+    options: ['Quán Mì Cay', 'Quán Ăn Vặt', 'Quán Nướng', 'Quán Lẩu'],
+    correctAnswer: 1,
+    sweetNote:
+      'Bồ tui ghim ấn tượng đầu xỉa răng không che miệng mà, nhắc hoài sao khum nhớ cho được.',
   },
   {
     id: 6,
-    question: 'Âm thanh nào dễ thương nhất?',
-    options: ['Tiếng mưa', 'Tiếng sóng biển', 'Tiếng em cười', 'Tiếng chuông gió'],
-    answer: 2,
-    sweetNote: 'Nụ cười của em luôn là giai điệu anh muốn nghe thêm thật nhiều lần.',
+    type: 'choice',
+    question: 'Sau này tiền đưa ai giữ ?',
+    options: [
+      'Tất nhiên là Anh rồi',
+      'Đưa bố mẹ giữ cho an toàn',
+      'Thử không đưa bà giữ coi',
+      'Chỉ có thể là em thôi',
+    ],
+    correctAnswer: 3,
+    sweetNote:
+      'Nhớ bữa anh zô được tổ chức sinh nhật ở nhà em, mọi người mừng anh tổng được 2tr, anh không cho em giữ mà ai đó khóc bù lu bù loa luôn mà. Sau đó là sợ rùi, chỉ có thể là cục cưng tui giữ tìn thui.',
   },
   {
     id: 7,
-    question: 'Điều nhỏ bé nào anh luôn nhớ?',
-    options: ['Cách em gọi tên anh', 'Màu áo hôm qua', 'Món ăn buổi sáng', 'Con đường về nhà'],
-    answer: 0,
-    sweetNote: 'Tên anh qua giọng em nghe lúc nào cũng thật khác — thật thân thương.',
+    type: 'choice',
+    question: 'Lần khiến em ngại với anh nhất là khi nào ?',
+    options: [
+      'Lần đầu tiên em ôm anh',
+      'Khi em mới gặp anh',
+      'Lần đầu gặp mà em chạy xe hư rồi cả hai phải dắc bộ',
+      'Lần đầu tiên chúng ta nói chuyện',
+    ],
+    correctAnswer: 2,
+    sweetNote:
+      'Lúc đó anh thấy may mắn lắm, nhờ vậy mà anh được gần em hơn, nhờ vậy mà anh được chở em. Vì anh chạy thì xe hết hư mà, chắc ông bà phải độ dữ lắm.',
   },
   {
     id: 8,
-    question: 'Nếu được giữ lại một khoảnh khắc mãi mãi, đó sẽ là gì?',
-    options: ['Một chuyến du lịch', 'Lần đầu mình gặp nhau', 'Một ngày sinh nhật', 'Một buổi xem phim'],
-    answer: 1,
-    sweetNote: 'Khoảnh khắc ấy đã mở đầu cho câu chuyện mà anh luôn muốn viết tiếp.',
+    type: 'choice',
+    question: 'Món gì em có thể ăn hoài không ngán ?',
+    options: ['Mì cay chợ mới', 'Tôm càng xanh', 'Măng cụt', 'Cua gạch'],
+    correctAnswer: 1,
+    sweetNote:
+      'Giờ chắc cái nào ăn cũng không ngán rùi he. Để anh kiếm tiền dẫn em đi ăn cho đỡ thèm nhaaa.',
   },
   {
     id: 9,
-    question: 'Trong mắt anh, em giống điều gì nhất?',
-    options: ['Một vì sao nhỏ', 'Một cơn mưa', 'Một quyển sách', 'Một bản đồ'],
-    answer: 0,
-    sweetNote: 'Một vì sao nhỏ nhưng đủ sức soi sáng cả vũ trụ của anh.',
+    type: 'choice',
+    question: 'Anh thích món ăn nào mà em nấu nhất ?',
+    options: ['Thịt bằm xào cà rốt và bắp', 'Canh khổ qua với cá dai dai', 'Cơm trộn', 'Nấm Xào Giả Ốc'],
+    correctAnswer: 0,
+    sweetNote:
+      'Món nào đối với anh cũng là mĩ vị nhân gian hết, mà vẫn thèm thịt băm xào cà rốt và bắp quá, chả hiểu sao lại bị ghiền món này. Chắc giống lý do mà anh yêu em là cũng chả biết nữa.',
   },
   {
     id: 10,
-    question: 'Công thức của một buổi tối hoàn hảo là gì?',
-    options: ['Phim hay và đồ ăn ngon', 'Một nơi thật đông vui', 'Hai đứa, vài câu chuyện và thật nhiều bình yên', 'Ngủ thật sớm'],
-    answer: 2,
-    sweetNote: 'Chẳng cần kế hoạch cầu kỳ, có em là mọi thứ đã vừa vặn.',
+    type: 'choice',
+    question: 'Thứ gì khiến em không thể nhịn được ?',
+    options: ['Mắc ỉa', 'Mắc đái', 'Mắc ói', 'Nhìn anh bên người khác'],
+    correctAnswer: 2,
+    sweetNote:
+      'Mắc ỉa có thể nhịn chứ mắc ói là mắc đâu ói đó. Cục cưng tui là zị đó, đi tới bên cạnh nhà vệ sinh rồi, nhưng mắc quá nên ói ngay trước cửa cho tui dọn chơi chơi vị đó. Lần đó em bệnh anh thương em quá, đừng bệnh nữa nhá, giữ gìn sức khỏe vô, anh lo.',
   },
   {
     id: 11,
-    question: 'Ai là người đáng yêu nhất trong vũ trụ này?',
-    options: ['Chú mèo hàng xóm', 'Người đang đọc câu hỏi này', 'Một nhân vật hoạt hình', 'Chưa xác định'],
-    answer: 1,
-    sweetNote: 'Đáp án này không cần suy nghĩ đâu nha — luôn luôn là em.',
+    type: 'choice',
+    question: 'Lần đầu tiên chúng ta đi du lịch cùng nhau là ở đâu ?',
+    options: ['Cửa Lò', 'Quảng Bình', 'Vũng Tàu', 'Hòn Sơn'],
+    correctAnswer: 3,
+    sweetNote:
+      'Chắc sau cũng phải làm một chuyên nữa quá, nhớ lại thì lúc đó thật sự anh rất vui và hạnh phúc khi được ở bên em. Chỉ cần có em, nơi đâu anh cũng thấy hạnh phúc.',
   },
   {
     id: 12,
-    question: 'Anh thích mùa nào nhất khi có em bên cạnh?',
-    options: ['Mùa xuân', 'Mùa hè', 'Mùa thu', 'Mùa nào cũng được'],
-    answer: 3,
-    sweetNote: 'Có em rồi, mùa nào cũng có lý do để trở nên đáng mong chờ.',
+    type: 'choice',
+    question: 'Nhờ vào tựa game nào mà anh có thể bắt chuyện được với em ?',
+    options: ['FreeFire', 'Liên Quân', 'Play Together', 'Roblox'],
+    correctAnswer: 2,
+    sweetNote:
+      'Từ khoảnh khắc đó là bước ngoặt lớn đối với anh, chưa bao giờ anh nghĩ em sẽ tò mò muốn tìm hiểu anh cả, anh nhớ cảm giác tối hôm đó phê ơi là phê.',
   },
   {
     id: 13,
-    question: 'Khoảng cách lý tưởng giữa hai đứa là bao nhiêu?',
-    options: ['Một thành phố', 'Một cánh tay', 'Một kilomet', 'Không có khoảng cách'],
-    answer: 3,
-    sweetNote: 'Gần thêm một chút nữa nhé, vì anh vẫn còn một cái ôm dành cho em.',
+    type: 'choice',
+    question: 'Điều mà anh thích nhất ở em ?',
+    options: ['Hiếu Thảo', 'Dễ Thương', 'Ngơ ngơ', 'Tất cả mọi thứ'],
+    correctAnswer: 3,
+    sweetNote:
+      'Anh yêu con người biết quan tâm, giúp đỡ người khác, luôn suy nghĩ cho mọi người. anh yêu con người dễ thương ngây ngô đó, anh yêu cả lúc khi em nóng giận mỗi khi anh sai. Anh thương đứa trẻ suy nghĩ nhiều, bướng hay quậy nhưng sau tất cả anh biết em rất yêu anh, dường như đứa trẻ đó sống không thể thiếu anh nữa rồi vì vậy anh chỉ có thể ở bên cạnh đến suốt đời thôi.',
   },
   {
     id: 14,
-    question: 'Nếu em là một bài hát, anh sẽ làm gì?',
-    options: ['Nghe một lần', 'Thêm vào playlist', 'Để chế độ lặp vô hạn', 'Gửi cho bạn bè'],
-    answer: 2,
-    sweetNote: 'Một giai điệu yêu thích thì tất nhiên phải nghe cả đời rồi.',
+    type: 'text',
+    question: 'Em có muốn ở bên cạnh anh đến suốt cuộc đời không ?',
+    correctAnswer: ['Có', 'có'],
+    sweetNote:
+      'Anh không dám hứa chỉ dám nói rằng mình sẽ không bỏ cuộc để em mãi bên đời anh.',
   },
   {
     id: 15,
-    question: 'Kế hoạch dài hạn dễ thương nhất là gì?',
-    options: ['Nuôi một bé mèo', 'Đi thật nhiều nơi', 'Cùng nhau già đi', 'Trang trí một căn phòng'],
-    answer: 2,
-    sweetNote: 'Anh mong sau thật nhiều năm, người ngồi cạnh anh vẫn là em.',
-  },
-  {
-    id: 16,
-    question: 'Khi mình giận nhau, điều quan trọng nhất là gì?',
-    options: ['Ai đúng ai sai', 'Im lặng thật lâu', 'Vẫn chọn lắng nghe và yêu thương', 'Ăn một món ngon'],
-    answer: 2,
-    sweetNote: 'Mình có thể khác nhau, nhưng đừng bao giờ quên rằng mình cùng một đội.',
-  },
-  {
-    id: 17,
-    question: 'Tin nhắn anh muốn gửi em mỗi sáng là gì?',
-    options: ['Dậy chưa?', 'Ăn sáng nhé', 'Chúc em một ngày dịu dàng', 'Cả ba câu trên'],
-    answer: 3,
-    sweetNote: 'Và thêm một câu nữa: hôm nay anh vẫn yêu em rất nhiều.',
-  },
-  {
-    id: 18,
-    question: 'Nếu có một điều ước dành cho chúng mình, anh sẽ ước gì?',
-    options: ['Luôn đủ kiên nhẫn để hiểu nhau', 'Luôn gặp may', 'Có thật nhiều quà', 'Không bao giờ trời mưa'],
-    answer: 0,
-    sweetNote: 'Tình yêu đẹp nhất không cần hoàn hảo, chỉ cần hai người luôn muốn hiểu nhau.',
-  },
-  {
-    id: 19,
-    question: 'Điều gì khiến anh thấy mình may mắn?',
-    options: ['Trúng một món quà', 'Gặp được em giữa rất nhiều người', 'Có một ngày nghỉ', 'Tìm được món ngon'],
-    answer: 1,
-    sweetNote: 'Giữa hàng tỷ người, chúng mình đã tìm thấy nhau. Thật kỳ diệu, phải không?',
-  },
-  {
-    id: 20,
-    question: 'Câu cuối cùng: em có biết mình được yêu nhiều đến mức nào không?',
-    options: ['Một chút', 'Khá nhiều', 'Nhiều như những vì sao', 'Không thể nào đong đếm'],
-    answer: 3,
-    sweetNote: 'Đúng rồi! Vì chẳng có con số nào đủ lớn để đo hết tình yêu anh dành cho em.',
+    type: 'text',
+    question: 'Người mà em yêu nhất là ai ?',
+    correctAnswer: ['Trần Quang Huy', 'trần quang huy', 'Trần quang huy'],
+    sweetNote:
+      'Người mà anh thương yêu nhất là em, đứa trẻ mãi không chịu lớn Bùi Ngọc Như Quỳnh.',
   },
 ]

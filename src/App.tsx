@@ -19,15 +19,38 @@ function App() {
     if (!audio) return
     audio.volume = 0.34
 
+    const removeInteractionFallback = () => {
+      document.removeEventListener('pointerdown', playOnFirstInteraction, true)
+      document.removeEventListener('keydown', playOnFirstInteraction, true)
+    }
+
     const tryAutoplay = async () => {
       try {
         await audio.play()
         setIsMusicPlaying(true)
+        removeInteractionFallback()
       } catch {
         // Trình duyệt chặn autoplay là hành vi bình thường.
       }
     }
+
+    function playOnFirstInteraction(event: Event) {
+      const target = event.target
+      if (target instanceof Element && target.closest('.music-control')) return
+      void tryAutoplay()
+    }
+
+    const handlePlaybackStarted = () => removeInteractionFallback()
+
+    document.addEventListener('pointerdown', playOnFirstInteraction, true)
+    document.addEventListener('keydown', playOnFirstInteraction, true)
+    audio.addEventListener('play', handlePlaybackStarted)
     void tryAutoplay()
+
+    return () => {
+      removeInteractionFallback()
+      audio.removeEventListener('play', handlePlaybackStarted)
+    }
   }, [])
 
   const changeScreen = (nextScreen: Screen) => {
@@ -75,7 +98,10 @@ function App() {
         ref={audioRef}
         src="/music/love-song.mp3"
         loop
+        autoPlay
         preload="auto"
+        onPlay={() => setIsMusicPlaying(true)}
+        onPause={() => setIsMusicPlaying(false)}
         onError={() => {
           setMusicError(true)
           setIsMusicPlaying(false)
