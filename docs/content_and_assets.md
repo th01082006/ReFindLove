@@ -49,11 +49,11 @@ Sau khi thay nội dung dài, kiểm tra chiều rộng mobile, khoảng cách g
 
 ## Build và đường dẫn asset
 
-Vite sao chép nội dung `public/` vào gốc `dist/`. Ví dụ:
+Vite sao chép nội dung `public/` vào gốc `dist/`. Ứng dụng được deploy dưới base `/ReFindLove/`, vì vậy code ghép URL public với `import.meta.env.BASE_URL` thay vì viết cứng đường dẫn bắt đầu bằng `/`. Ví dụ:
 
 ```text
 public/images/memory-1.svg  → dist/images/memory-1.svg
 public/music/love-song.mp3  → dist/music/love-song.mp3
 ```
 
-Không import asset trong `public/` bằng đường dẫn filesystem. Tham chiếu chúng bằng URL gốc như `/images/memory-1.svg`.
+Không import asset trong `public/` bằng đường dẫn filesystem. Dùng URL như `` `${import.meta.env.BASE_URL}images/example.jpg` `` để hoạt động đúng ở cả dev server và GitHub Pages.

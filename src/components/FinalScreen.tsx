@@ -36,17 +36,19 @@ function RevealBlock({
   )
 }
 
+const imagePath = (filename: string) => `${import.meta.env.BASE_URL}images/${filename}`
+
 const memories = [
-  { src: '/images/bencanhnhau.jpg', caption: 'Ngày mình bắt đầu ✦', rotate: '-rotate-3' },
-  { src: '/images/bencanhthatlau.jpg', caption: 'Một ngày thật dịu dàng', rotate: 'rotate-2' },
-  { src: '/images/landaugapmat.jpg', caption: 'Cùng nhau, thật lâu nhé!', rotate: '-rotate-2' },
+  { src: imagePath('bencanhnhau.jpg'), caption: 'Ngày mình bắt đầu ✦', rotate: '-rotate-3' },
+  { src: imagePath('bencanhthatlau.jpg'), caption: 'Một ngày thật dịu dàng', rotate: 'rotate-2' },
+  { src: imagePath('landaugapmat.jpg'), caption: 'Cùng nhau, thật lâu nhé!', rotate: '-rotate-2' },
 ]
 
 const floatingImageSources = [
-  ...Array.from({ length: 15 }, (_, index) => `/images/anh${index + 1}.jpg`),
-  '/images/bencanhnhau.jpg',
-  '/images/bencanhthatlau.jpg',
-  '/images/landaugapmat.jpg',
+  ...Array.from({ length: 15 }, (_, index) => imagePath(`anh${index + 1}.jpg`)),
+  imagePath('bencanhnhau.jpg'),
+  imagePath('bencanhthatlau.jpg'),
+  imagePath('landaugapmat.jpg'),
 ]
 
 export function FinalScreen() {

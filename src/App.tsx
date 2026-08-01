@@ -96,7 +96,7 @@ function App() {
       <AmbientBackground />
       <audio
         ref={audioRef}
-        src="/music/love-song.mp3"
+        src={`${import.meta.env.BASE_URL}music/love-song.mp3`}
         loop
         autoPlay
         preload="auto"

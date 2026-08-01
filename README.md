@@ -32,7 +32,16 @@ npm run build
 
 # Xem production build cục bộ sau khi build
 npm run preview
+
+# Build và phát hành thư mục dist/ lên branch gh-pages
+npm run deploy
 ```
+
+## Triển khai GitHub Pages
+
+- Vite dùng base `/ReFindLove/`; các URL ảnh và nhạc ghép với `import.meta.env.BASE_URL` để hoạt động cả ở local lẫn GitHub Pages.
+- `npm run deploy` tự chạy production build qua `predeploy`, sau đó đẩy nội dung `dist/` lên branch `gh-pages`.
+- GitHub Pages phải được cấu hình nguồn **Deploy from a branch**, branch `gh-pages`, folder `/ (root)`.
 
 
 ## 4. Quy tắc & Ràng buộc Quan trọng (Key Constraints)
