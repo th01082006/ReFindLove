@@ -62,7 +62,7 @@ export const questions: Question[] = [
   {
     id: 5,
     type: 'choice',
-    question: 'Quán ăn lần đầu tiên em dẫn tôi đi ăn là quán gì ?',
+    question: 'Quán ăn lần đầu tiên em dẫn anh đi ăn là quán gì ?',
     options: ['Quán Mì Cay', 'Quán Ăn Vặt', 'Quán Nướng', 'Quán Lẩu'],
     correctAnswer: 1,
     sweetNote:

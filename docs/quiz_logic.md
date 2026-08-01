@@ -67,6 +67,15 @@ Input được chuẩn hóa trước khi so sánh:
 
 Vì vậy `Có`, `có` và các biến thể khác nhau về hoa/thường được xem là giống nhau. Tên `Trần Quang Huy` cũng được so sánh không phân biệt hoa/thường. Dấu tiếng Việt vẫn phải đúng.
 
+## Hệ thống lượt sai
+
+- Mỗi phiên quiz bắt đầu với `MAX_LIVES = 5`; số lượt này dùng chung cho toàn bộ câu hỏi.
+- Mỗi lựa chọn choice sai hoặc mỗi lần submit câu text không khớp làm mất đúng 1 lượt, kích hoạt hiệu ứng tim vỡ và rung card.
+- Submit text rỗng chỉ hiển thị nhắc nhở, không được tính là một câu trả lời sai và không mất lượt.
+- Sau một lựa chọn choice sai, các lựa chọn bị khóa trong `520 ms` rồi mới cho thử lại, tránh click lặp làm mất nhiều lượt trong cùng một lần chọn.
+- Khi số lượt về 0, modal game over khóa quiz. **Chơi lại từ đầu** tạo lại thứ tự quiz, đưa tiến độ về câu 1 và khôi phục đủ 5 lượt.
+- Reset quiz chỉ thay state trong `QuizScreen`, không remount `App` và không tác động tới audio đang phát.
+
 ## Tiến độ và hoàn tất
 
 ```text

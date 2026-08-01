@@ -28,7 +28,7 @@ index.html
 | `src/App.tsx` | Điều phối màn hình, hiệu ứng chuyển cảnh và audio toàn cục. |
 | `src/components/IntroScreen.tsx` | Chuỗi câu chào dạng carousel và nút bắt đầu hành trình. |
 | `src/components/QuizScreen.tsx` | Render câu choice/text, xáo trộn phần choice, kiểm tra đáp án, tiến độ, feedback và confetti. |
-| `src/components/FinalScreen.tsx` | Mở phong thư, nội dung thư, ảnh Polaroid và mưa tim. |
+| `src/components/FinalScreen.tsx` | Mở phong thư, nội dung thư, ảnh Polaroid, mưa tim và ảnh kỷ niệm bay khi gửi ôm. |
 | `src/components/AmbientBackground.tsx` | Nền sao và tim dùng chung cho toàn ứng dụng. |
 | `src/components/MusicControl.tsx` | Hiển thị trạng thái và gửi sự kiện bật/tắt nhạc. |
 | `src/hooks/useInView.ts` | Đánh dấu nội dung thư khi đi vào viewport. |
@@ -37,13 +37,14 @@ index.html
 
 ## Luồng runtime
 
-1. `App` khởi tạo `screen = 'intro'` và thử phát nhạc nền.
+1. `App` khởi tạo `screen = 'intro'`; `<audio autoPlay>` và effect cùng yêu cầu phát nhạc ngay khi trang được mở.
 2. `IntroScreen` lần lượt hiện và ẩn bốn câu chào; câu cuối được giữ lại rồi mới cho phép nhấn **Xác minh**.
-3. `App.startJourney()` thử phát nhạc lần nữa trong user gesture và chuyển sang `quiz`.
-4. `QuizScreen` xáo trộn 13 câu choice và options, sau đó ghim hai câu text ở vị trí 14–15; state này chỉ tồn tại trong lần mount hiện tại.
-5. Đáp án đúng hiển thị modal. Câu cuối dùng nút **Mở bức thư** gọi `onComplete`.
-6. `App` chuyển sang `letter`; `FinalScreen` tự chạy hiệu ứng phong thư và nội dung cuộn.
-7. Reload tạo lại toàn bộ React tree, vì vậy luồng trở về `intro`.
+3. Nếu trình duyệt chặn autoplay có âm thanh, tương tác đầu tiên ngay trên màn intro sẽ thử phát lại; `App.startJourney()` vẫn là fallback cuối trước khi chuyển sang `quiz`.
+4. `QuizScreen` xáo trộn 13 câu choice và options, sau đó ghim hai câu text ở vị trí 14–15; người chơi có 5 lượt trả lời sai dùng chung cho toàn bài.
+5. Đáp án đúng hiển thị modal. Khi hết lượt, modal chơi lại reset về câu 1, tạo lại thứ tự quiz và khôi phục 5 lượt mà không remount `App`.
+6. Câu cuối dùng nút **Mở bức thư** gọi `onComplete`; `App` chuyển sang `letter` và `FinalScreen` tự chạy hiệu ứng phong thư cùng nội dung cuộn.
+7. `<audio>` là phần tử con trực tiếp, ổn định của `App`, nằm ngoài màn hình đang hoạt động. Vì vậy chuyển màn hoặc reset quiz không tải lại và không đổi vị trí phát nhạc.
+8. Reload tạo lại toàn bộ React tree, vì vậy luồng trở về `intro`.
 
 ## Ranh giới phụ thuộc
 

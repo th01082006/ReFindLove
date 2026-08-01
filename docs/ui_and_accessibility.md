@@ -33,10 +33,14 @@ Các chuyển động liên quan JavaScript được liệt kê tại [date_logi
 - Nút dùng phần tử `<button>` và có focus ring qua `:focus-visible`.
 - Progress bar khai báo `role="progressbar"` cùng `aria-valuemin`, `aria-valuemax`, `aria-valuenow`.
 - Modal đúng khai báo `role="dialog"`, `aria-modal="true"` và tự focus nút tiếp theo.
+- `sweetNote` hiện dần theo từng ký tự; screen reader vẫn nhận cả câu qua nhãn đầy đủ và chế độ giảm chuyển động bỏ qua thời gian chờ.
 - Feedback sai nằm trong vùng `aria-live="polite"`.
+- Cụm 5 tim có nhãn tổng hợp thông báo số lượt còn lại; từng biểu tượng trang trí được ẩn khỏi screen reader.
+- Modal hết lượt dùng `role="dialog"`, `aria-modal`, liên kết tiêu đề/mô tả và tự focus nút chơi lại.
 - Câu text dùng `<form>`, label liên kết trực tiếp với input và hỗ trợ submit bằng phím Enter.
 - Music control có `aria-label` thay đổi theo trạng thái.
 - Hiệu ứng trang trí dùng `aria-hidden="true"`.
+- Ảnh bay và mưa tim không nhận pointer event; khi giảm chuyển động, hai hiệu ứng được bỏ qua nhưng thông báo gửi ôm vẫn xuất hiện.
 - Bức thư dùng `<article>` và ảnh dùng caption làm alt text.
 
 ## Checklist khi sửa UI

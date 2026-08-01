@@ -24,9 +24,11 @@ Giá trị này không phải dữ liệu nghiệp vụ và không được hi�
 | `App.changeScreen` | `80 ms` | Bỏ class transition sau khi màn mới render. |
 | `QuizScreen` | `260 ms` | Giữ trạng thái chọn đúng trước khi mở modal. |
 | `QuizScreen` | `520 ms` | Giữ trạng thái chọn sai của câu choice trước khi reset option. |
+| `QuizScreen` | `28 ms/ký tự + 420 ms` | Hiện dần từng ký tự `sweetNote`; chỉ hiện nút tiếp tục sau khi ký tự cuối hoàn tất. |
 | `FinalScreen` | `550 ms` | Bắt đầu hiệu ứng mở phong thư sau khi mount. |
 | `FinalScreen.sendHug` | `4.2 s` | Thời gian hiển thị toast. |
 | `FinalScreen.sendHug` | `6.5 s` | Thời gian giữ danh sách hạt tim. |
+| `FinalScreen.sendHug` | `4–7 s/ảnh` | Thời gian mỗi ảnh kỷ niệm bay từ đáy qua mép trên; ảnh được rải trễ nối tiếp nhau. |
 
 Các animation chi tiết khác được khai báo trong `src/index.css`. Khi thay timing JavaScript liên quan đến CSS transition, cập nhật cả hai phía để tránh nội dung đổi trước khi fade-out hoàn tất.
 

@@ -14,7 +14,9 @@
 
 ## Thay ảnh kỷ niệm
 
-Các ảnh demo hiện là `memory-1.svg`, `memory-2.svg` và `memory-3.svg`.
+Ba ảnh kỷ niệm hiện là `bencanhnhau.jpg`, `bencanhthatlau.jpg` và `landaugapmat.jpg`.
+
+Hiệu ứng **Gửi một cái ôm** dùng danh sách `floatingImageSources` trong `FinalScreen.tsx`. Danh sách hiện gồm toàn bộ `anh1.jpg`–`anh15.jpg` và ba ảnh kỷ niệm trên. Trình duyệt không thể tự liệt kê thư mục `public/images/` ở runtime, vì vậy khi thêm hoặc xóa ảnh dùng cho hiệu ứng bay phải cập nhật danh sách này.
 
 1. Đặt file mới trong `public/images/`.
 2. Cập nhật `src`, `caption` và class xoay trong mảng `memories`.
